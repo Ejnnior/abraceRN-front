@@ -2,7 +2,6 @@ const apiService = {
 
     async cadastrarItem(dadosItem) {
 
-        // 1) Pergunta antes de cadastrar (isto já estava correto)
         const result = await Swal.fire({
             title: 'Confirmar cadastro?',
             text: "Deseja realmente cadastrar este item?",
@@ -33,7 +32,6 @@ const apiService = {
 
             modalManager.fecharModal(); 
 
-            // 2) Sucesso
             await Swal.fire({
                 title: 'Cadastrado!',
                 text: 'O item foi cadastrado com sucesso.',
@@ -46,7 +44,6 @@ const apiService = {
             return response;
 
         } catch (error) {
-            // 3) Erro
             Swal.fire({
                 title: 'Erro!',
                 text: 'Não foi possível cadastrar o item.',
@@ -82,43 +79,47 @@ const apiService = {
     },
 
 async localizarItens(filtros = {}, page = 0, size = 10) {
-        try {
-            const params = new URLSearchParams();
+    try {
+        const params = new URLSearchParams();
 
-            if (filtros.categoria) { 
-                params.append('type', filtros.categoria.toUpperCase());
-            }
-
-            if (filtros.tamanho) {
-                params.append('itemSize', filtros.tamanho.toUpperCase());
-            }
-
-            if (filtros.pesquisa) { 
-                params.append('itemName', filtros.pesquisa);
-            }
-
-            // 5. Paginação
-            params.append('page', page);
-            params.append('size', size); 
-
-            const urlFinal = `${BASE_URL}/all-items?${params.toString()}`;
-
-            const response = await fetch(urlFinal, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' }
-            });
-
-            if (!response.ok) {
-                throw new Error('Erro ao localizar os itens');
-            }
-            
-            return await response.json(); 
-
-        } catch (error) {
-            console.error(error);
-            throw error;
+        // 1. Filtro de Categoria
+        if (filtros.categoria) { 
+            params.append('type', filtros.categoria.toUpperCase());
         }
-    },
+
+        // 2. Filtro de Tipo (que é o 'itemName' no backend)
+        if (filtros.tipo) { 
+            params.append('itemName', filtros.tipo.toUpperCase());
+        }
+
+        // 3. Filtro de Tamanho
+        if (filtros.tamanho) {
+            params.append('itemSize', filtros.tamanho.toUpperCase());
+        }
+
+        // 4. Paginação
+        params.append('page', page);
+        params.append('size', size); 
+
+        const urlFinal = `${BASE_URL}/all-items?${params.toString()}`;
+        console.log("Enviando para URL:", urlFinal); 
+
+        const response = await fetch(urlFinal, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (!response.ok) {
+            throw new Error('Erro ao localizar os itens');
+        }
+        
+        return await response.json(); 
+
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+},
 
     async buscarTiposPorCategoria(categoria) {
 
@@ -171,10 +172,10 @@ async localizarItens(filtros = {}, page = 0, size = 10) {
                 throw new Error('Erro ao deletar item');
             }
 
-            return true; // sucesso
+            return true; 
         } catch (error) {
             console.error(error);
-            return false; // falha
+            return false; 
         }
     },
 

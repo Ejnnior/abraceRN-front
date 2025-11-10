@@ -64,8 +64,8 @@ function preencherTabela(lista) {
 
 // Atualiza Contador da tabela
 function atualizarContador(lista) {
-    const paginaAtual = lista.number; // começa em 0
-    const tamanhoPagina = lista.size; // itens por página
+    const paginaAtual = lista.number; 
+    const tamanhoPagina = lista.size; 
     const total = lista.totalElements;
     const exibidos = lista.content.length;
 
@@ -104,7 +104,7 @@ async function handleUpdate(id, dataItem) {
 
         const response = await apiService.atualizarItem(id, dataItem);
 
-        if (!response) { // 3) Erro
+        if (!response) { 
             Swal.fire({
                 title: 'Erro!',
                 text: 'Não foi possível atualizar o item.',
@@ -129,8 +129,6 @@ async function handleUpdate(id, dataItem) {
     }
 
 }
-
-// Abrir Modal Exibição
 
 
 // Deletar item
@@ -158,12 +156,9 @@ async function handleDelete(id) {
 
             return;
         }
-
-        // Agora sim, deletar
         const resp = await apiService.deleteItem(id);
 
         if (!resp) {
-            // 3) Erro
             Swal.fire({
                 title: 'Erro!',
                 text: 'Não foi possível excluir o item.',
@@ -173,7 +168,6 @@ async function handleDelete(id) {
             return;
         }
 
-        // 2) Sucesso
         await Swal.fire({
             title: 'Excluido!',
             text: 'O item foi excluido com sucesso.',
@@ -190,7 +184,6 @@ async function handleDelete(id) {
 
     } catch (error) {
         console.error(error);
-        // 3) Erro
         Swal.fire({
             title: 'Erro!',
             text: 'Não foi possível excluir o item.',

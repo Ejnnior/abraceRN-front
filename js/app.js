@@ -53,7 +53,6 @@ const app = {
 
     async carregarItens(page = 0, size = 10) {
         try {
-            // Monta o objeto de filtros com os 4 valores 
             const filtros = {
                 pesquisa: inputPesquisa.value,
                 categoria: selectCategoria.value,
@@ -61,7 +60,6 @@ const app = {
                 tamanho: selectTamanho.value
             };
 
-            // Chama a API 
             const data = await apiService.localizarItens(filtros, page, size); 
             
             preencherTabela(data); 
