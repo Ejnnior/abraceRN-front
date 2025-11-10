@@ -2,7 +2,7 @@ const apiService = {
 
     async cadastrarItem(dadosItem) {
 
-        // 1) Pergunta antes de cadastrar
+        // 1) Pergunta antes de cadastrar (isto já estava correto)
         const result = await Swal.fire({
             title: 'Confirmar cadastro?',
             text: "Deseja realmente cadastrar este item?",
@@ -12,19 +12,14 @@ const apiService = {
             cancelButtonText: 'Cancelar'
         });
 
-        // Se o usuário cancelar, sai da função
         if (!result.isConfirmed) {
-            Swal.fire({
-                title: 'Cancelado cadastro!',
-                text: 'Não foi cadastrado o item.',
-                icon: 'info',
-                confirmButtonText: 'Ok'
-            });
+            Swal.fire('Cancelado', 'O item não foi cadastrado.', 'info');
             return;
         }
 
         try {
-            const response = await fetch(`${configAPI.baseURL}`, {
+
+            const response = await fetch(`${BASE_URL}`, { 
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -36,7 +31,7 @@ const apiService = {
                 throw new Error('Erro ao cadastrar item');
             }
 
-            modalManager.fecharModal();
+            modalManager.fecharModal(); 
 
             // 2) Sucesso
             await Swal.fire({
@@ -46,10 +41,11 @@ const apiService = {
                 confirmButtonText: 'OK'
             });
 
+            app.carregarItens(0, 10); 
+
             return response;
 
         } catch (error) {
-
             // 3) Erro
             Swal.fire({
                 title: 'Erro!',
@@ -62,7 +58,6 @@ const apiService = {
             throw error;
         }
     },
-
 
     async buscarTotalItens() {
         try {
@@ -86,21 +81,59 @@ const apiService = {
         }
     },
 
-    async localizarItens(page = 0, size = 10) {
+async localizarItens(filtros = {}, page = 0, size = 10) {
         try {
-            const response = await fetch(`${configAPI.baseURL}/all-items?page=${page}&size=${size}`, {
+            const params = new URLSearchParams();
+
+            if (filtros.categoria) { 
+                params.append('type', filtros.categoria.toUpperCase());
+            }
+
+            if (filtros.tamanho) {
+                params.append('itemSize', filtros.tamanho.toUpperCase());
+            }
+
+            if (filtros.pesquisa) { 
+                params.append('itemName', filtros.pesquisa);
+            }
+
+            // 5. Paginação
+            params.append('page', page);
+            params.append('size', size); 
+
+            const urlFinal = `${BASE_URL}/all-items?${params.toString()}`;
+
+            const response = await fetch(urlFinal, {
                 method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
+                headers: { 'Content-Type': 'application/json' }
             });
 
             if (!response.ok) {
                 throw new Error('Erro ao localizar os itens');
             }
+            
+            return await response.json(); 
 
-            const data = await response.json();
-            return data;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    },
+
+    async buscarTiposPorCategoria(categoria) {
+
+        try {
+            const urlFinal = `${BASE_URL}/types-by-category?category=${categoria}`;
+            
+            const response = await fetch(urlFinal, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (!response.ok) {
+                throw new Error('Erro ao buscar tipos por categoria');
+            }
+            return await response.json(); 
 
         } catch (error) {
             console.error(error);

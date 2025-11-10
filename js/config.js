@@ -1,8 +1,1 @@
-const configAPI = {
-    baseURL: 'http://localhost:8080/dashboard'
-};
-
-const elementosDOM = {
-    totalItens: document.getElementById('totalItens')
-};
-
+const BASE_URL = "http://localhost:8084/dashboard";
